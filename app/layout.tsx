@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
+import { Navbar } from "@/components/page-component/Navbar";
+import Footer from "@/components/page-component/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,8 +29,20 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col relative overflow-x-hidden pt-20">
+        <Navbar />
+        <AnimatedGridPattern
+          numSquares={30}
+          maxOpacity={0.07}
+          duration={3}
+          repeatDelay={1}
+          className="[mask-image:radial-gradient(800px_circle_at_center,white,transparent)] inset-0 h-full skew-y-12 fill-purple-500/10 stroke-purple-500/10"
+        />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
