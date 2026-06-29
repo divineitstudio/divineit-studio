@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { supabase } from "@/lib/supabase";
 import { TypingAnimation } from "@/components/ui/typing-animation";
@@ -13,32 +13,42 @@ export interface FloatingNode {
   value: string;
   positionClass: string;
   iconType: "triangle" | "network" | "circle" | "layers";
+  speedX: number;
+  speedY: number;
 }
 
 export const floatingNodes: FloatingNode[] = [
   {
     label: "UI/UX Design",
     value: "20.945",
-    positionClass: "top-[30%] left-[8%]",
+    positionClass: "top-[30%] left-[18%]",
     iconType: "triangle",
+    speedX: -30,
+    speedY: -20,
   },
   {
     label: "Mechatronics",
     value: "19.346",
-    positionClass: "bottom-[30%] left-[10%]",
+    positionClass: "bottom-[30%] left-[20%]",
     iconType: "network",
+    speedX: -20,
+    speedY: 30,
   },
   {
     label: "Quant",
     value: "2.945",
-    positionClass: "top-[32%] right-[8%]",
+    positionClass: "top-[32%] right-[18%]",
     iconType: "circle",
+    speedX: 30,
+    speedY: -25,
   },
   {
     label: "Architecture",
     value: "440",
-    positionClass: "bottom-[32%] right-[10%]",
+    positionClass: "bottom-[32%] right-[20%]",
     iconType: "layers",
+    speedX: 25,
+    speedY: 25,
   },
 ];
 
@@ -48,8 +58,8 @@ const renderIcon = (type: string) => {
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
+          width="28"
+          height="28"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -64,8 +74,8 @@ const renderIcon = (type: string) => {
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
+          width="28"
+          height="28"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -81,8 +91,8 @@ const renderIcon = (type: string) => {
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
+          width="28"
+          height="28"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -98,8 +108,8 @@ const renderIcon = (type: string) => {
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
+          width="28"
+          height="28"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -115,7 +125,55 @@ const renderIcon = (type: string) => {
   }
 };
 
+const FloatingNodeComponent = ({
+  node,
+  mouseX,
+  mouseY,
+}: {
+  node: FloatingNode;
+  mouseX: any;
+  mouseY: any;
+}) => {
+  const x = useTransform(mouseX, [-1, 1], [node.speedX, -node.speedX]);
+  const y = useTransform(mouseY, [-1, 1], [node.speedY, -node.speedY]);
+  const springX = useSpring(x, { damping: 25, stiffness: 120 });
+  const springY = useSpring(y, { damping: 25, stiffness: 120 });
+
+  return (
+    <motion.div
+      style={{ x: springX, y: springY }}
+      className={`absolute ${node.positionClass} hidden xl:flex items-center gap-4 select-none`}
+    >
+      <div className="w-16 h-16 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center text-white shadow-lg">
+        {renderIcon(node.iconType)}
+      </div>
+      <div className="flex flex-col">
+        <span className="text-base font-semibold text-white/90">{node.label}</span>
+        <span className="text-sm text-gray-500 font-mono">{node.value}</span>
+      </div>
+    </motion.div>
+  );
+};
+
+
 export function HeroSection() {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+    const x = (clientX - innerWidth / 2) / (innerWidth / 2);
+    const y = (clientY - innerHeight / 2) / (innerHeight / 2);
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   const [hero, setHero] = useState({
     title: "DivineIT",
     subtitle: "Architecting the future of East Java's digital ecosystem.",
@@ -160,7 +218,11 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative h-screen w-full flex flex-col items-center justify-center px-4 bg-[radial-gradient(ellipse_at_center,_rgba(28,0,94,0.3)_0%,_transparent_75%)]">
+    <section
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative h-screen w-full flex flex-col items-center justify-center px-4 bg-[radial-gradient(ellipse_at_center,_rgba(28,0,94,0.3)_0%,_transparent_75%)]"
+    >
       {/* Particles Background */}
       <Particles
         className="absolute inset-0 size-full pointer-events-none"
@@ -183,18 +245,12 @@ export function HeroSection() {
 
       {/* Floating Nodes (Desktop Only) */}
       {floatingNodes.map((node, idx) => (
-        <div
+        <FloatingNodeComponent
           key={idx}
-          className={`absolute ${node.positionClass} hidden xl:flex items-center gap-3 select-none`}
-        >
-          <div className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-white shadow-lg">
-            {renderIcon(node.iconType)}
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold text-white/90">{node.label}</span>
-            <span className="text-[10px] text-gray-500 font-mono">{node.value}</span>
-          </div>
-        </div>
+          node={node}
+          mouseX={mouseX}
+          mouseY={mouseY}
+        />
       ))}
 
 
@@ -203,12 +259,12 @@ export function HeroSection() {
       <div className="flex flex-col items-center max-w-4xl text-center z-10">
         {/* Spark tag pill */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-md text-xs text-gray-300 select-none mb-8">
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+          <span className="w-5 h-5 rounded-full bg-purple-400 animate-pulse" />
           build Your Ideas!
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="12"
-            height="12"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -221,14 +277,14 @@ export function HeroSection() {
           </svg>
         </div>
 
-        <div className="flex flex-wrap justify-center max-w-4xl px-4">
+        <div className="flex flex-wrap justify-center max-w-5xl px-4">
           {hero.title.split(" ").map((word, i) => (
             <motion.span
               key={i}
               initial={{ filter: "blur(10px)", opacity: 0, y: 5 }}
               animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: i * 0.12, ease: "easeOut" }}
-              className="inline-block mr-3 last:mr-0 text-5xl md:text-7xl font-bold tracking-tight text-white leading-[1.1] drop-shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+              className="inline-block mr-3 last:mr-0 text-6xl md:text-8xl lg:text-8xl font-bold tracking-tight text-white leading-[1.1] drop-shadow-[0_0_15px_rgba(255,255,255,0.05)]"
             >
               {word}
             </motion.span>
