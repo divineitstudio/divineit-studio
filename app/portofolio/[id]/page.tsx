@@ -21,40 +21,6 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  // Generate dynamic mockup content based on category for maximum visual quality
-  const getMockDetails = (category: string) => {
-    if (category.toLowerCase().includes("mobile")) {
-      return {
-        description:
-          "A high-performance cross-platform mobile application built to provide flawless usability, fast offline synchronization, and premium transitions. Engineered from the ground up to bring maximum accessibility directly to users' hands.",
-        architecture: [
-          "React Native Core",
-          "Tailwind CSS Mobile",
-          "Local Cache Database",
-          "Secure Auth Signature",
-        ],
-        solutions:
-          "Implemented low-latency background sync and hardware-accelerated rendering pipelines to ensure high framerates and immediate responsive touch feedback.",
-        scope: "Mobile Interface Design, State Synchronization Protocol, API Integration.",
-      };
-    }
-    return {
-      description:
-        "A high-conversion Web Application designed for cutting-edge user engagement. Architected with modern web standards, micro-animations, and a highly responsive modular design system to optimize conversion and technical excellence.",
-      architecture: [
-        "Next.js Rendering",
-        "Tailwind CSS Layout",
-        "Supabase Database Engine",
-        "Edge-optimized Assets",
-      ],
-      solutions:
-        "Configured advanced server-side rendering pipelines and dynamic caching structures to ensure near-instantaneous load times and complete SEO compatibility.",
-      scope: "Full-Stack Web Architecture, User Journey Engineering, Performance Tuning.",
-    };
-  };
-
-  const details = getMockDetails(project.category);
-
   return (
     <main className="min-h-screen text-white w-full bg-[#040224]/50">
       {/* Immersive Cover Image Hero */}
@@ -116,24 +82,49 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
         {/* Main Content (Left, spans 2 cols) */}
         <div className="lg:col-span-2 space-y-12">
           {/* Project Summary */}
-          <div>
-            <h2 className="text-2xl font-semibold mb-4 text-purple-300">Overview</h2>
-            <p className="text-gray-300 leading-relaxed text-lg">{details.description}</p>
-          </div>
+          {project.description && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-4 text-purple-300">Overview</h2>
+              <p className="text-gray-300 leading-relaxed text-lg text-justify">{project.description}</p>
+            </div>
+          )}
 
           {/* Solutions Implemented */}
-          <div>
-            <h2 className="text-2xl font-semibold mb-4 text-purple-300">
-              Technical Challenges & Solutions
-            </h2>
-            <p className="text-gray-300 leading-relaxed">{details.solutions}</p>
-          </div>
+          {(project.technical_challenges || project.technical_solutions) && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-4 text-purple-300">
+                Technical Challenges & Solutions
+              </h2>
+              {project.technical_challenges && (
+                <div className="mb-4">
+                  <h3 className="text-lg font-medium text-white mb-2">Challenges</h3>
+                  <p className="text-gray-300 leading-relaxed">{project.technical_challenges}</p>
+                </div>
+              )}
+              {project.technical_solutions && (
+                <div>
+                  <h3 className="text-lg font-medium text-white mb-2">Solutions</h3>
+                  <p className="text-gray-300 leading-relaxed">{project.technical_solutions}</p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Scope of Work */}
-          <div>
-            <h2 className="text-2xl font-semibold mb-4 text-purple-300">Scope of Work</h2>
-            <p className="text-gray-300 leading-relaxed">{details.scope}</p>
-          </div>
+          {project.scope_of_work && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-4 text-purple-300">Scope of Work</h2>
+              {Array.isArray(project.scope_of_work) ? (
+                <ul className="list-disc pl-5 text-gray-300 space-y-2">
+                  {project.scope_of_work.map((item: string, idx: number) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-300 leading-relaxed">{project.scope_of_work}</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Technical Specification Sidebar (Right, spans 1 col) */}
@@ -152,38 +143,29 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
                 <span className="text-sm font-medium text-white">{project.category}</span>
               </div>
 
-              <div>
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider block mb-1">
-                  Architecture stack
-                </span>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {details.architecture.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10 text-purple-200"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+              {project.architecture_stack && (
+                <div>
+                  <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider block mb-1">
+                    Architecture stack
+                  </span>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {Array.isArray(project.architecture_stack) ? (
+                      project.architecture_stack.map((tech: string, idx: number) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10 text-purple-200"
+                        >
+                          {tech}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="px-3 py-1 text-xs rounded-full bg-white/5 border border-white/10 text-purple-200">
+                        {project.architecture_stack}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider block mb-1">
-                  Release Cycle
-                </span>
-                <span className="text-sm font-medium text-white">2026 (Operational)</span>
-              </div>
-
-              <div>
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider block mb-1">
-                  Deployment Protocol
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
-                  Production Live
-                </span>
-              </div>
+              )}
             </div>
           </div>
         </div>

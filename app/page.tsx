@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { PortfolioSection } from "@/components/page-component/portofolio";
+import { PortfolioCarouselSection } from "@/components/page-component/portofolio";
 import { PackageSection } from "@/components/page-component/package";
 import { TestimonialSection } from "@/components/page-component/testimonial";
 import { ContactUsSection } from "@/components/page-component/contact-us";
@@ -14,7 +14,7 @@ export default function LandingPage() {
       <HeroSection />
 
       {/* Portfolio Section */}
-      <PortfolioSection />
+      <PortfolioCarouselSection />
 
       {/* Package Section */}
       <PackageSection />

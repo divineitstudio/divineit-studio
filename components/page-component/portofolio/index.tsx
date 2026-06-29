@@ -4,7 +4,10 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { PortoCard, PortfolioItem } from "./porto-card";
 
+export { PortfolioCarouselSection } from "./portfolio-carousel";
+
 export function PortfolioSection() {
+
     const [projects, setProjects] = useState<PortfolioItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 

@@ -22,7 +22,8 @@ export function PortoCard({ project }: PortoCardProps) {
     <Link href={`/portofolio/${project.id}`} className="block">
       <motion.div
         whileHover={{ y: -10, borderColor: "rgba(124, 58, 237, 0.8)" }}
-        className="group relative h-72 bg-[#040224]/60 rounded-2xl border border-white/5 backdrop-blur-xl overflow-hidden flex flex-col justify-end p-6 transition-all shadow-lg cursor-pointer"
+        style={{ borderColor: "rgba(255, 255, 255, 0.05)" }}
+        className="group relative h-72 bg-[#040224]/60 rounded-2xl border backdrop-blur-xl overflow-hidden flex flex-col justify-end p-6 transition-all shadow-lg cursor-pointer"
       >
         {/* Background Image */}
         {project.image_url && (
